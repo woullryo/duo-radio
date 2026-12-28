@@ -413,7 +413,7 @@ function sheetForm(re){const x=st.c,num=(k,n)=>h('label',{},n,h('input',{type:'n
 
 /* ── 배경음악: 곡이 지정된 장면에서 바뀌고, 지정이 없으면 이전 곡을 이어 재생 ── */
 let mu={on:true,vol:40};try{mu={...mu,...JSON.parse(localStorage.getItem('perfect-frequency-music'))}}catch{}
-let yp=null,ready=false,cur=null,failed=null;
+let yp=null,ready=false,cur=null,failed=null,adT;
 const saveMu=()=>{try{localStorage.setItem('perfect-frequency-music',JSON.stringify(mu))}catch{}};
 function mStat(t,link){$('#ms').replaceChildren(t,...(link?[' ',h('a',{href:'https://youtu.be/'+link,target:'_blank',rel:'noopener'},'유튜브에서 열기')]:[]))}
 function mBtn(){$('#mb').textContent=mu.on?'♪ 켬':'♪ 끔';$('#mb').setAttribute('aria-pressed',mu.on);$('#mv').value=mu.vol}
@@ -421,7 +421,8 @@ function stopMusic(){$('#music').hidden=true;cur=null;if(ready)yp.stopVideo()}
 function syncMusic(){mBtn();const t=st.track||S[st.scene].m;$('#music').hidden=!t;if(!t)return;
  if(!mu.on){if(ready)yp.pauseVideo();return mStat('음악을 꺼 두었습니다.')}
  if(!yp)return initYT();if(!ready)return;
- if(cur!==t){cur=t;failed=null;mStat('불러오는 중…');yp.loadVideoById(t)}else if(failed!==t&&yp.getPlayerState()!==1)yp.playVideo()}
+ if(cur!==t){cur=t;failed=null;mStat('불러오는 중…');yp.loadVideoById(t);
+  clearTimeout(adT);adT=setTimeout(()=>{if(cur===t&&failed!==t&&mu.on&&yp.getPlayerState()===-1){mStat('유튜브 광고가 나오는 중일 수 있습니다. 건너뛰거나 끝나면 음악이 시작됩니다.');toast('유튜브 광고는 화면 아래 플레이어에서 건너뛸 수 있습니다')}},3000)}else if(failed!==t&&yp.getPlayerState()!==1)yp.playVideo()}
 function initYT(){if(yp==='load')return;yp='load';mStat('불러오는 중…');
  window.onYouTubeIframeAPIReady=()=>{yp=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,rel:0},events:{
   onReady:()=>{ready=true;yp.setVolume(mu.vol);if(st&&st.scene!=='intro')syncMusic()},
