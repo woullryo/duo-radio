@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
 <title>완벽한 주파수 · 2인 진행 페이지</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -390,8 +391,13 @@ function intro(){$('#top').hidden=$('#nav').hidden=true;const re=()=>{save();int
  h('section',{class:'block'},btn('시작하기',()=>go({to:'1'}),'pri',{style:'width:100%;font-size:18px;min-height:54px'}),h('p',{class:'muted'},h('a',{href:`https://docs.google.com/document/d/${DOC[st.role]}/edit?tab=t.0`,target:'_blank',rel:'noopener'},'원문의 주의사항 읽기')))].filter(Boolean))}
 function sheetForm(re){const x=st.c,num=(k,n)=>h('label',{},n,h('input',{type:'number',min:0,max:k==='siz'||k in CH?200:99,value:x[k],onchange:e=>{const old=x[k];x[k]=Math.max(0,Math.min(200,Math.floor(+e.target.value)||0));if(k==='pow'&&x.san===old)x.san=Math.min(99,x[k]);if(k==='dex'&&x.dodge===Math.floor(old/2))x.dodge=Math.floor(x[k]/2);if((k==='con'||k==='siz')&&st.scene==='intro')x.hp=maxHp();re()}}));
  const setv=()=>{x.san=x.pow;x.hp=maxHp();x.dodge=Math.floor(x.dex/2)};
+ const roll=()=>{for(const k in CH)x[k]=(['siz','int','edu'].includes(k)?sum(2,6)+6:sum(3,6))*5;x.luck=sum(3,6)*5;setv()};
  return h('div',{},st.scene==='intro'?h('div',{class:'row'},btn('빠른 생성 (추천)',()=>{const a=[40,50,50,50,60,60,70,80];for(let i=7;i>0;i--){const j=rnd(i+1)-1;[a[i],a[j]]=[a[j],a[i]]}Object.keys(CH).forEach((k,i)=>x[k]=a[i]);x.luck=sum(3,6)*5;setv();const s=['charm','fasttalk','intimidate','persuade'];Object.assign(x,BASE,{research:60,credit:50,brawl:50,dodge:x.dodge});x[s[rnd(4)-1]]=60;x.topVal=70;x.topName=x.topName||'특기';re();toast('캐릭터를 만들었습니다')},'pri'),
-  btn('특성치만 주사위로',()=>{for(const k in CH)x[k]=(['siz','int','edu'].includes(k)?sum(2,6)+6:sum(3,6))*5;x.luck=sum(3,6)*5;setv();re()})):null,
+  btn('전부 랜덤',()=>{roll();Object.assign(x,BASE,{dodge:x.dodge});const ks=Object.keys(SK);
+   /* 기능 점수(교육×4+지능×2)의 절반을 이 시나리오에서 쓰는 기능에 5점씩 무작위로 나눈다 */
+   for(let n=Math.floor((x.edu*4+x.int*2)/10);n>0;n--){const o=ks.filter(k=>x[k]<=70);if(!o.length)break;x[o[rnd(o.length)-1]]+=5}
+   x.topName=x.topName||'특기';x.topVal=55+rnd(5)*5;re();toast('특성치와 기능을 모두 랜덤으로 정했습니다')}),
+  btn('특성치만 랜덤',()=>{roll();re()})):null,
   h('div',{class:'grid',style:'grid-template-columns:1fr'},h('label',{},'이름',h('input',{value:x.name,onchange:e=>{x.name=e.target.value;re()}}))),
   h('div',{class:'grid'},Object.entries(CH).map(([k,n])=>num(k,n)),num('luck','행운')),
   h('p',{class:'muted'},`특성치 합 ${total()} · 최대 체력 ${maxHp()} · 피해 보너스 ${dbon()}`),
