@@ -7,6 +7,7 @@
 <title>완벽한 주파수 · 2인 진행 페이지</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans&display=swap&text=%C2%A0%CC%80%CC%81%CC%82%CC%83%CC%84%CC%85%CC%86%CC%87%CC%88%CC%89%CC%8A%CC%8B%CC%8C%CC%8D%CC%8E%CC%8F%CC%90%CC%91%CC%92%CC%93%CC%94%CC%95%CC%96%CC%97%CC%98%CC%99%CC%9A%CC%9B%CC%9C%CC%9D%CC%9E%CC%9F%CC%A0%CC%A1%CC%A2%CC%A3%CC%A4%CC%A5%CC%A6%CC%A7%CC%A8%CC%A9%CC%AA%CC%AB%CC%AC%CC%AD%CC%AE%CC%AF%CC%B0%CC%B1%CC%B2%CC%B3%CC%B4%CC%B5%CC%B6%CC%B7%CC%B8%CC%B9%CC%BA%CC%BB%CC%BC%CC%BD%CC%BE%CC%BF%CD%80%CD%81%CD%82%CD%83%CD%84%CD%85%CD%86%CD%87%CD%88%CD%89%CD%8A%CD%8B%CD%8C%CD%8D%CD%8E%CD%8F%CD%90%CD%91%CD%92%CD%93%CD%94%CD%95%CD%96%CD%97%CD%98%CD%99%CD%9A%CD%9B%CD%9C%CD%9D%CD%9E%CD%9F%CD%A0%CD%A1%CD%A2%CD%A3%CD%A4%CD%A5%CD%A6%CD%A7%CD%A8%CD%A9%CD%AA%CD%AB%CD%AC%CD%AD%CD%AE%CD%AF" rel="stylesheet">
 <style>
 :root{--case:#16221f;--case2:#1f2f2b;--line:#3a4f49;--ink:#e9e4d4;--dim:#a3b3ab;--amber:#f3b14b;--paper:#f3f1ec;--pink:#26211c;--ok:#8fd6a0;--bad:#f08f7c;
  --body:"IBM Plex Sans KR","Malgun Gothic","Segoe UI","Noto Sans",Arial,"Times New Roman",sans-serif;--disp:"Do Hyeon","Malgun Gothic",sans-serif;--mono:"IBM Plex Mono",Consolas,monospace}
@@ -27,7 +28,8 @@ header{position:sticky;top:0;z-index:5;background:var(--case);border-bottom:1px 
 .stats b{color:var(--ink);font-family:var(--mono);font-weight:600;margin-left:4px}
 .stats .role{color:var(--amber);font-weight:600}
 main.wrap{padding-top:22px}
-.glitch{text-shadow:2px 0 #c2410c,-2px 1px #0e7490,0 -3px 1px #26211c66;letter-spacing:.12em}
+.glitch{position:relative;display:inline-block;margin:0 .1em}
+.glitch i{position:absolute;left:0;right:0;top:0;text-align:center;white-space:pre;font:400 1em/inherit "Noto Sans","Segoe UI",Arial,sans-serif;line-height:inherit;pointer-events:none}
 h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.25;margin:0;text-wrap:balance}
 .head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
 .head h1{font-size:30px}
@@ -230,7 +232,7 @@ function clean(html){const doc=new DOMParser().parseFromString(html,'text/html')
  const OK={P:'p',SPAN:'span',A:'a',TABLE:'table',TBODY:'tbody',TR:'tr',TD:'td',UL:'ul',OL:'ol',LI:'li',IMG:'img',BR:'br',HR:'hr',H1:'p',H2:'p',H3:'p',H4:'p',H5:'p',H6:'p'};
  const hex=x=>/^#[0-9a-f]{6}$/i.test(x||'')?x.toLowerCase():null;
  const walk=(n,out,bg)=>{for(const k of n.childNodes){
-  if(k.nodeType===3){k.data.split(/((?:\S[\u0300-\u036f]{2,})+)/).forEach((x,i)=>x&&out.append(i%2?h('span',{class:'glitch'},x.replace(/[\u0300-\u036f]/g,'')):x));continue}if(k.nodeType!==1)continue;
+  if(k.nodeType===3){k.data.split(/(\S[\u0300-\u036f]{2,})/).forEach((x,i)=>x&&out.append(i%2?h('span',{class:'glitch'},x[0],h('i',{'aria-hidden':'true'},'\u00a0'+x.slice(1))):x));continue}if(k.nodeType!==1)continue;
   const t=OK[k.tagName];if(!t){if(!/^(STYLE|SCRIPT)$/.test(k.tagName))walk(k,out,bg);continue}
   const s=sty(k);
   if(t==='img'){const u=k.getAttribute('src')||'';if(/^(data:image\/(png|jpe?g|gif|webp);|https:\/\/[\w.-]+\.googleusercontent\.com\/)/.test(u))out.append(h('img',{src:u,alt:k.alt||'문서 삽입 이미지'}));continue}
@@ -261,7 +263,7 @@ let token=0,peek=null;
 function go(ch){const{hist,log,...snap}=st;hist.push(JSON.stringify(snap));if(hist.length>80)hist.shift();
  if(ch.fx)ch.fx();if(ch.carrot)st.pc=false;st.scene=ch.to;st.visit={};if(!st.seen.includes(ch.to))st.seen.push(ch.to);S[ch.to].in&&S[ch.to].in();addLog(`▶ ${label(ch.to)} 이동`);peek=null;save();hello();render();scrollTo(0,0)}
 function undo(){if(!st.hist.length)return toast('더 돌아갈 장면이 없습니다');const s=JSON.parse(st.hist.pop());const{hist,log}=st,keep={channel:st.channel,mate:st.mate,room:st.room,pc:st.pc};st={...s,...keep,hist,log};addLog('↩ 이전 장면으로 되돌림 (수치도 그 시점으로 복구)');peek=null;save();hello();render();scrollTo(0,0)}
-function stats(){const x=st.c;$('#stats').replaceChildren(h('span',{class:'role'},`${PC()}${x.name?' · '+x.name:''}`),...[['이성',x.san],['체력',`${x.hp}/${maxHp()}`],['행운',x.luck],['???',st.q]].map(([a,b])=>h('span',{},a,h('b',{},String(b)))),st.bonus?h('span',{},'★ 보너스 주사위 보유'):null,st.room?h('span',{},linkText()):null);
+function stats(){const x=st.c;$('#stats').replaceChildren(...[h('span',{class:'role'},`${PC()}${x.name?' · '+x.name:''}`),...[['이성',x.san],['체력',`${x.hp}/${maxHp()}`],['행운',x.luck],['???',st.q]].map(([a,b])=>h('span',{},a,h('b',{},String(b)))),st.bonus?h('span',{},'★ 보너스 주사위 보유'):null,st.room?h('span',{},linkText()):null].filter(Boolean));
  const i=MAIN_IDS.indexOf(st.scene),p=i<0?96:4+i/MAIN_IDS.length*88;$('.dial b').textContent=label(st.scene);$('.dial b').style.left=$('.dial i').style.left=p+'%'}
 function render(){if(!st)return start();if(st.scene==='intro')return intro();
  $('#top').hidden=$('#nav').hidden=false;stats();const id=peek||st.scene,s=S[id],my=++token;
